@@ -22,8 +22,7 @@ A product management case study using public NPCI data on the 50 largest UPI pay
 |---|---|
 | [Case study](docs/00_case_study.md) | The whole story on one page |
 | [Feature decision](docs/01_feature_decision.md) | Four options compared, and why one was chosen |
-| [Prototype](https://diyashrimal.github.io/upi-payment-status-tracker/) | Five situations, from a delayed success to a late refund |![Uploading image.png…]()
-
+| [Prototype](https://diyashrimal.github.io/upi-payment-status-tracker/) | Five situations, from a delayed success to a late refund |
 | [App comparison](docs/03_app_comparison.md) | What Google Pay, PhonePe and Paytm already say about stuck payments |
 | [PRD](docs/02_prd_status_tracker.md) | Screens, states, rules, metrics, release plan and risks |
 
