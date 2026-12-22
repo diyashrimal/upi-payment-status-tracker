@@ -2,7 +2,7 @@
 
 **In short:** when a UPI payment gets stuck, the user sees a loading screen and has to guess whether their money is gone. This case study proposes replacing that screen with a live status card that says what is known, what isn't, and when the money should be back.
 
-*This is a proposal based on public data. A [clickable demo](../index.html) shows the idea, but the real feature has not been built or tested with users.*
+*This is a proposal based on public data. A [clickable demo](https://diyashrimal.github.io/upi-payment-status-tracker/) shows the idea, but the real feature has not been built or tested with users.*
 
 ## The problem
 You pay a shop ₹500. The screen keeps loading. The shopkeeper hasn't received anything. Do you pay again, wait or leave?

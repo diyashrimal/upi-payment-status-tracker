@@ -1,6 +1,6 @@
 # PRD: live status tracker for stuck UPI payments
 
-**Status:** proposal. A [clickable demo](../index.html) shows the screens with example data. The real feature has not been built or tested with users. The demo assumes the first status check is allowed after 90 seconds.
+**Status:** proposal. A [clickable demo](https://diyashrimal.github.io/upi-payment-status-tracker/) shows the screens with example data. The real feature has not been built or tested with users. The demo assumes the first status check is allowed after 90 seconds.
 
 ## 1. Problem
 A stuck UPI payment shows a loading screen or "Processing". To learn more, the user has to close it, open their transaction history and find the payment. Meanwhile they have to decide whether to pay again, wait or leave, without knowing if their money is gone. A common message says that *if* the amount was debited, it will be returned within a given time. That "if" leaves the user to find out.
@@ -39,7 +39,7 @@ The loading screen turns into a status card by itself. The user doesn't have to 
 | First allowed status check | The card updates in place to B, C, D or E, or stays at A |
 | Still no answer | "You can leave this screen. We'll notify you when your bank confirms." |
 
-**Check status button:** always on the card. If a new check is allowed, it runs one. If not, it shows the last result and when the next check will happen, so tapping it repeatedly doesn't send extra requests.
+**Check status button:** on the card until all 3 checks are used. If a new check is allowed, it runs one. If not, it shows the last result and when the next check will happen, so tapping it repeatedly doesn't send extra requests.
 
 ```
 +--------------------------------------+
