@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where is my money? UPI status tracker demo</title>
+<style>
+:root{color-scheme:light;--ink:#17231f;--soft:#5a6863;--line:#d9e0dc;--bg:#eef2ef;--card:#fff;--brand:#0d5c46;
+--wait:#8a5a00;--wait-bg:#fff3d6;--ok:#0d6b43;--ok-bg:#dff3e8;--late:#a8281f;--late-bg:#fde5e2;--flat:#46534e;--flat-bg:#e8edea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible+span{outline:3px solid #2b7fd4;outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:28px 48px;align-items:start}
+header{grid-column:1/-1}
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em}
+header p{color:var(--soft);margin-top:8px;max-width:62ch}
+.demo{display:inline-block;margin-bottom:12px;padding:3px 10px;border:1px solid var(--ink);border-radius:4px;font-size:13px;font-weight:600}
+h2{font-size:16px;margin-bottom:10px}
+section+section{margin-top:26px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+legend{font-weight:700;padding:0;margin-bottom:10px}
+.opt{position:relative;display:block}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span{display:block;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.opt small{display:block;color:var(--soft);font-size:14px}
+.opt input:checked+span{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.main{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn[aria-pressed=true]{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.log{list-style:none;margin:0;padding:0;max-height:250px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.log li{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:8px 14px;font-size:14px;border-top:1px solid var(--line)}
+.log li:first-child{border-top:0}
+.log time{color:var(--soft);font-variant-numeric:tabular-nums}
+.used{color:var(--soft);font-size:14px;margin-bottom:8px}
+.phone{position:relative;width:100%;max-width:370px;height:700px;margin:0 auto;background:#fff;border:9px solid #17231f;border-radius:38px;overflow:hidden;display:flex;flex-direction:column}
+.bar{display:flex;justify-content:space-between;padding:10px 22px 6px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.screen{flex:1;overflow:auto;padding:14px 20px 20px;display:flex;flex-direction:column}
+.screen .btn{width:100%}
+.push{margin-top:auto;padding-top:18px;display:grid;gap:8px}
+.payee{text-align:center;padding:12px 0 4px}
+.payee b{display:block;font-size:19px}
+.payee .when{color:var(--soft);font-size:14px}
+.amt{font-size:46px;font-weight:700;letter-spacing:-.03em;text-align:center;line-height:1.2}
+.spin{width:52px;height:52px;margin:44px auto 18px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--brand);animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(1turn)}}
+.center{text-align:center}
+.soft{color:var(--soft);font-size:15px}
+.status{margin-top:18px;padding:16px;border-radius:14px}
+.status h3{margin:0 0 4px;font-size:20px;line-height:1.25;display:flex;gap:9px;align-items:flex-start}
+.status h3 i{font-style:normal;flex:none}
+.status p{font-size:15.5px}
+.status .big{font-weight:700;margin-top:10px;font-size:17px}
+.wait{background:var(--wait-bg)}.wait h3{color:var(--wait)}
+.ok{background:var(--ok-bg)}.ok h3{color:var(--ok)}
+.late{background:var(--late-bg)}.late h3{color:var(--late)}
+.flat{background:var(--flat-bg)}.flat h3{color:var(--flat)}
+dl{margin:14px 2px 0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:15px}
+dt{color:var(--soft)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.steps{list-style:none;margin:16px 2px 0;padding:0;font-size:15px}
+.steps li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;padding:5px 0}
+.steps li.todo,.steps time{color:var(--soft)}
+.msg{margin-top:12px;font-size:14.5px;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.item{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:14px;margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.item small{display:block;color:var(--soft);font-size:14px}
+.note{position:absolute;top:38px;left:10px;right:10px;z-index:3;padding:12px 14px;text-align:left;background:#17231f;color:#fff;border:0;border-radius:14px;font-size:14.5px}
+.veil{position:absolute;inset:0;z-index:4;background:rgba(15,25,21,.55);display:flex;align-items:flex-end}
+.sheet{background:#fff;padding:22px 20px;border-radius:20px 20px 0 0;display:grid;gap:10px;width:100%}
+.sheet h3{margin:0;font-size:20px}
+[hidden]{display:none!important}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr);padding:20px 14px 32px}.phone{order:-1;height:660px}.wrap{padding-bottom:96px}#ctl{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:10px 14px;background:var(--bg);border-top:1px solid var(--line);flex-wrap:nowrap}#skip{flex:1}header{order:-2}h1{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:6s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="demo">Demo with example data</span>
+    <h1>Where is my money?</h1>
+    <p>A stuck UPI payment, with a live status card in place of the endless loading screen. No real payment is made and nothing you do here is stored.</p>
+  </header>
+
+  <main>
+    <section>
+      <fieldset id="scen"><legend>1. Choose what the bank does</legend></fieldset>
+    </section>
+    <section>
+      <h2>2. Tap Pay on the phone, then move time forward</h2>
+      <div class="row" id="ctl">
+        <button class="btn main" id="skip" disabled>Skip to next change</button>
+        <button class="btn" id="reset">Start again</button>
+      </div>
+      <div class="row" id="speeds" role="group" aria-label="Clock speed" style="margin-top:10px"></div>
+    </section>
+    <section>
+      <h2>Behind the screen</h2>
+      <p class="used" id="used"></p>
+      <ol class="log" id="log" tabindex="0" aria-label="Event log, newest first"></ol>
+    </section>
+  </main>
+
+  <div class="phone" role="region" aria-label="Phone demo">
+    <div class="bar"><span id="clock"></span><span id="day"></span></div>
+    <div class="screen" id="screen"></div>
+    <button class="note" id="note" hidden></button>
+    <div class="veil" id="veil" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wt">
+        <h3 id="wt">Your earlier ₹500 payment isn't settled</h3>
+        <p>Paying now could charge you twice.</p>
+        <button class="btn main" id="wait">Wait for an update</button>
+        <button class="btn" id="anyway">Pay anyway</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const BASE = new Date(2026, 11, 22, 18, 40);           // example payment time
+const DAY = 86400, LIMIT_DAYS = 5;                     // RBI limit for payments to shops
+const at = (d, h, m) => (new Date(2026, 11, d, h, m) - BASE) / 1000;
+// Up to 3 status checks. "open" = the user may run it, "auto" = the app runs it.
+const CHECKS = [{open: 90, auto: 90}, {open: 600, auto: 1800}, {open: 3600, auto: 7200}];
+// bank = what a status check would find; push = updates the bank sends by itself.
+const SCEN = {
+  paid:    {name: "Paid after a delay", sub: "The bank was slow, but the payment worked", bank: [[60, "E"]], push: []},
+  nodebit: {name: "Failed, no money taken", sub: "The first check gets no answer", bank: [[300, "D"]], push: []},
+  refund:  {name: "Money taken, then refunded", sub: "The refund arrives before the deadline", bank: [[60, "B"]], push: [[at(25, 11, 15), "C"]]},
+  late:    {name: "Money taken, refund is late", sub: "The RBI deadline passes", bank: [[60, "B"]], push: [[at(28, 0, 1), "F"], [at(29, 0, 1), "F"], [at(30, 10, 20), "C"]]},
+  silent:  {name: "Bank doesn't answer", sub: "All 3 checks are used up", bank: [], push: [[at(23, 9, 10), "E"]]}
+};
+let scen = "refund", speed = 5, s;
+
+const date = t => new Date(BASE.getTime() + t * 1000);
+const hm = t => date(t).toLocaleTimeString("en-IN", {hour: "numeric", minute: "2-digit", hour12: true}).toLowerCase();
+const dm = t => date(t).toLocaleDateString("en-IN", {day: "numeric", month: "short"});
+const due = new Date(2026, 11, 22 + LIMIT_DAYS);
+const dueText = due.toLocaleDateString("en-IN", {day: "numeric", month: "long"});
+const daysLate = t => { const d = date(t); return Math.max(0, Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - due) / 864e5)); };
+const days = n => n + (n === 1 ? " day" : " days");
+
+function reset() {
+  s = {t: 0, on: false, view: "pay", state: null, checks: 0, last: null, pushed: 0, notify: false, msg: "", seen: {}, log: [], help: false};
+  $("note").hidden = $("veil").hidden = true;
+  add("Ready. Nothing has been paid."); draw();
+}
+function add(text) { s.log.unshift([s.on ? dm(s.t) + ", " + hm(s.t) : "Before paying", text]); }
+
+const NAMES = {A: "Waiting for your bank", B: "Money left your account", C: "₹500 is back in your account",
+  D: "This payment failed", E: "₹500 was paid", F: "Your refund is late"};
+function setState(n) {
+  s.state = n; s.seen[n] = s.seen[n] ?? s.t; s.msg = "";
+  $("live").textContent = NAMES[n];
+  if (s.notify) { $("note").textContent = "City Grocers: " + NAMES[n]; $("note").hidden = false; }
+}
+function check(who) {
+  s.checks++; s.last = s.t;
+  const found = SCEN[scen].bank.filter(b => b[0] <= s.t).pop();
+  add(`Status check ${s.checks} of 3 (${who}): ` + (found ? {E: "bank says paid.", D: "bank says failed, no debit.", B: "bank says debited, not completed."}[found[1]] : "no answer yet."));
+  if (found) setState(found[1]); else s.msg = s.checks < 3 ? "No answer from your bank yet." : "";
+}
+// The next moment something can change, used by the clock and the Skip button.
+function next(stops) {
+  if (!s.on) return Infinity;
+  if (!s.state) return 15;
+  const c = [], p = SCEN[scen].push[s.pushed];
+  if (p) c.push(p[0]);
+  if (s.state === "A" && s.checks < 3) { const k = CHECKS[s.checks]; c.push(k.auto); if (stops && k.open > s.t) c.push(k.open); }
+  return c.length ? Math.min(...c) : Infinity;
+}
+function advance(to) {
+  let e;
+  while ((e = next(false)) <= to) {
+    s.t = Math.max(s.t, e);
+    const p = SCEN[scen].push[s.pushed];
+    if (!s.state) { setState("A"); add("15 seconds without an answer. Loading screen becomes the status card."); if (s.view === "paying") s.view = "card"; }
+    else if (p && p[0] <= e) {
+      s.pushed++;
+      add({C: "Bank confirms the refund.", E: "Bank confirms the payment went through.", F: `Refund deadline missed by ${days(daysLate(s.t))}.`}[p[1]]);
+      setState(p[1]);
+    } else check("automatic");
+    draw();
+  }
+  s.t = to;
+}
+
+const btn = (id, text, main) => `<button class="btn ${main ? "main" : ""}" data-do="${id}">${text}</button>`;
+const step = (done, text, t) => `<li class="${done ? "" : "todo"}"><span aria-hidden="true">${done ? "✓" : "○"}</span><span>${text}</span><time>${t === undefined ? "" : dm(t) + ", " + hm(t)}</time></li>`;
+function card() {
+  const n = s.state, late = daysLate(s.t);
+  const box = (cls, icon, title, body) => `<div class="status ${cls}"><h3><i aria-hidden="true">${icon}</i>${title}</h3>${body}</div>`;
+  const steps = (...x) => `<ul class="steps">${x.join("")}</ul>`;
+  let h = "", b = "";
+  const bell = btn("notify", s.notify ? "✓ We'll notify you" : "Notify me");
+  if (n === "A") {
+    h = box("wait", "◷", NAMES.A, `<p>We don't know yet if money has left your account.</p><p class="big">Please don't pay again yet.</p>`) +
+      `<dl><dt>Last checked</dt><dd>${s.last === null ? "Not yet" : hm(s.last)}</dd><dt>Next check</dt><dd id="nextc"></dd></dl>`;
+    if (s.checks === 3) h += `<p class="msg">All 3 checks are used. You can leave this screen. We'll tell you when your bank confirms.</p>`;
+    b = (s.checks < 3 ? btn("check", "Check status", true) : "") + bell;
+  } else if (n === "B") {
+    h = box("wait", "↗", NAMES.B, `<p>₹500 didn't reach the shop.</p><p class="big">It should be back by ${dueText}.</p>`) +
+      steps(step(1, "Debited", 0), step(1, "Bank confirmed it didn't complete", s.seen.B), step(0, "Refund to your bank"));
+    b = bell + btn("help", "Get help");
+  } else if (n === "F") {
+    h = box("late", "!", NAMES.F, `<p>It was due by ${dueText}.</p><p class="big">You may be owed ₹${late * 100} so far, at ₹100 for each day of delay.</p>`) +
+      steps(step(1, "Debited", 0), step(1, "Refund deadline passed", s.seen.F), step(0, "Refund to your bank"));
+    b = btn("help", s.help ? "✓ Complaint raised" : "Raise a complaint", true) + bell;
+  } else if (n === "C") {
+    h = box("ok", "✓", NAMES.C, late ? `<p>The refund was ${days(late)} late.</p><p class="big">You may be owed ₹${late * 100} more. You don't need to claim it.</p>` : `<p>It arrived before the ${dueText} deadline.</p>`) +
+      steps(step(1, "Debited", 0), step(1, "Refunded", s.seen.C));
+    b = btn("again", "Pay again", true);
+  } else if (n === "D") {
+    h = box("flat", "✕", NAMES.D, `<p class="big">No money left your account.</p>`); b = btn("again", "Pay again", true);
+  } else { h = box("ok", "✓", NAMES.E, `<p>City Grocers has received it.</p>`); b = btn("receipt", "Share receipt"); }
+  return `<div class="payee"><b>City Grocers</b><span class="when">${dm(0)}, ${hm(0)}</span></div><div class="amt">₹500</div>${h}` +
+    (s.msg ? `<p class="msg" role="status">${s.msg}</p>` : "") + `<div class="push">${b}${btn("home", "Close")}</div>`;
+}
+function draw() {
+  const v = s.view; let h;
+  if (v === "pay") h = `<div class="payee"><b>City Grocers</b><span class="when">Shop</span></div><div class="amt">₹500</div><p class="soft center">Example payment. No PIN is needed in this demo.</p><div class="push">${btn("pay", "Pay ₹500", true)}${s.on ? btn("home", "Back") : ""}</div>`;
+  else if (v === "paying") h = `<div class="payee"><b>City Grocers</b></div><div class="amt">₹500</div><div class="spin"></div><p class="center" role="status">Paying City Grocers...</p>`;
+  else if (v === "home") h = `<h2 style="margin-top:14px">Recent payments</h2><button class="item" data-do="open"><span>City Grocers<small>${NAMES[s.state]}</small></span><b>₹500</b></button>${s.msg ? `<p class="msg" role="status">${s.msg}</p>` : ""}<div class="push">${btn("again", "Pay City Grocers", true)}</div>`;
+  else h = card();
+  const had = document.activeElement?.dataset?.do;
+  $("screen").innerHTML = h;
+  if (had) $("screen").querySelector(`[data-do="${had}"]`)?.focus({preventScroll: true});
+  $("log").innerHTML = s.log.map(l => `<li><time>${l[0]}</time><span>${l[1]}</span></li>`).join("");
+  $("used").textContent = `Status checks used: ${s.checks} of 3`;
+  tick();
+}
+function nextText() {
+  if (s.checks >= 3) return "When your bank replies";
+  const k = CHECKS[s.checks], w = Math.ceil(k.open - s.t);
+  return w <= 0 ? "Available now" : w < 120 ? `in ${w} second${w === 1 ? "" : "s"}` : `at ${hm(k.open)}`;
+}
+function tick() {
+  $("clock").textContent = hm(s.t); $("day").textContent = dm(s.t);
+  if ($("nextc")) $("nextc").textContent = nextText();
+  $("skip").disabled = next(true) === Infinity;
+}
+const ACT = {
+  pay() { s.on ? restartPay() : (s.on = true, s.view = "paying", add("Payment sent to the bank.")); },
+  check() { if (s.t >= CHECKS[s.checks].open) check("you tapped"); else s.msg = `No new answer yet. Next check ${nextText()}.`; },
+  notify() { s.notify = !s.notify; if (!s.notify) $("note").hidden = true; },
+  help() { if (s.state === "F") { if (!s.help) { s.help = true; add("Complaint raised with the payment details filled in."); } } else s.msg = `Your refund is on track. If it isn't back by ${dueText}, you can raise a complaint here.`; },
+  receipt() { s.msg = "In the real app, this would open your share options."; },
+  home() { s.view = "home"; s.msg = ""; }, open() { s.view = "card"; s.msg = ""; },
+  again() { if ("ABF".includes(s.state)) { $("veil").hidden = false; $("wait").focus(); add("Pay-again warning shown."); } else restartPay(); }
+};
+function restartPay() { reset(); }
+$("screen").addEventListener("click", e => { const b = e.target.closest("[data-do]"); if (b) { ACT[b.dataset.do](); draw(); } });
+$("wait").onclick = () => { $("veil").hidden = true; s.view = "card"; add("User chose to wait."); draw(); };
+$("anyway").onclick = () => { $("veil").hidden = true; s.msg = "The demo stops here. The real app would start a second payment."; add("User chose to pay anyway."); draw(); };
+$("veil").addEventListener("keydown", e => {
+  if (e.key === "Escape") $("wait").click();
+  if (e.key === "Tab") { e.preventDefault(); (document.activeElement === $("wait") ? $("anyway") : $("wait")).focus(); }
+});
+$("note").onclick = () => { $("note").hidden = true; s.view = "card"; draw(); };
+$("skip").onclick = () => { advance(next(true)); draw(); };
+$("reset").onclick = reset;
+$("scen").insertAdjacentHTML("beforeend", Object.entries(SCEN).map(([k, v]) => `<label class="opt"><input type="radio" name="sc" value="${k}" ${k === scen ? "checked" : ""}><span>${v.name}<small>${v.sub}</small></span></label>`).join(""));
+$("scen").addEventListener("change", e => { scen = e.target.value; reset(); });
+$("speeds").innerHTML = [[1, "Real time"], [5, "5x"], [20, "20x"]].map(([v, t]) => `<button class="btn" data-v="${v}" aria-pressed="${v === speed}">${t}</button>`).join("");
+$("speeds").onclick = e => { const v = e.target.dataset.v; if (!v) return; speed = +v; for (const b of $("speeds").children) b.setAttribute("aria-pressed", b.dataset.v === v); };
+let prev = performance.now();
+setInterval(() => { const now = performance.now(), dt = Math.min(1, (now - prev) / 1000); prev = now; if (s.on && $("veil").hidden) { advance(s.t + dt * speed); tick(); } }, 100);
+reset();
+</script>
+</body>
+</html>
